@@ -15,5 +15,9 @@
 # foundation-movement.liquid (A Review Box with animations)
 <img width="1350" height="642" alt="image" src="https://github.com/user-attachments/assets/dbd1d208-38b2-47ba-ac08-312eb1b75be1" />
 
+# single-hero-banner.liquid (A single Hero Banner with mobile image and a review slider )
+<img width="950" height="427" alt="image" src="https://github.com/user-attachments/assets/2a9c75b7-b657-4e28-bce1-78bdf78ad9d6" />
+
+
 
 
