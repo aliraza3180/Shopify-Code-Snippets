@@ -1,0 +1,520 @@
+{% comment %}
+  Story Journey Section with Dual Images - Improved Layout
+  Place this file in your theme's sections folder
+{% endcomment %}
+
+<style>
+  .story-journey-section {
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px 0;
+    background-color: {{ section.settings.background_color }};
+    overflow: hidden;
+  }
+
+  .story-container {
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .story-images-wrapper {
+    display: flex;
+    width: 100%;
+    margin-bottom: 60px;
+    height: 500px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  }
+
+  .image-container {
+    position: relative;
+    cursor: pointer;
+    transition: all 0.6s ease-in-out;
+    overflow: hidden;
+    height: 100%;
+    will-change: width;
+  }
+
+  .image-container:first-child {
+    width: 35%;
+  }
+
+  .image-container:last-child {
+    width: 65%;
+  }
+
+  .first-image:hover {
+    width: 45% !important;
+    z-index: 10;
+    box-shadow: 0 20px 60px rgba(252, 197, 84, 0.4);
+  }
+
+  .first-image:hover .second-image {
+    width: 55% !important;
+  }
+    .second-image:hover {
+    width: 75% !important;
+    z-index: 10;
+    box-shadow: 0 20px 60px rgba(252, 197, 84, 0.4);
+  }
+
+  .second-image:hover .first-image {
+    width: 25% !important;
+  }
+  
+
+  .story-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease-in-out;
+    will-change: transform;
+  }
+
+  .image-container:hover .story-image {
+    transform: scale(1.05);
+  }
+
+  .image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to bottom, 
+      rgba(0, 0, 0, 0) 0%, 
+      rgba(0, 0, 0, 0.8) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    opacity: 0;
+    transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+    transform: translateY(30px);
+    will-change: opacity, transform;
+  }
+
+  .image-container:hover .image-overlay {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .overlay-title {
+    color: #FCC554;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.6s ease-in-out 0.1s;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+    will-change: transform, opacity;
+  }
+
+  .overlay-text {
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1.6;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.6s ease-in-out 0.2s;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+    max-width: 80%;
+    will-change: transform, opacity;
+  }
+
+  .image-container:hover .overlay-title,
+  .image-container:hover .overlay-text {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .story-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    animation: fadeInUp 0.8s ease;
+  }
+
+  .story-heading {
+    text-align: center;
+    color: {{ section.settings.heading_color }};
+    font-size: {{ section.settings.heading_size }}px;
+    font-weight: 700;
+    margin-bottom: 50px;
+    position: relative;
+    display: inline-block;
+    width: 100%;
+  }
+
+  .story-heading:after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: #FCC554;
+    border-radius: 2px;
+  }
+
+  .story-text {
+    color: {{ section.settings.text_color }};
+    font-size: {{ section.settings.text_size }}px;
+    line-height: 1.8;
+    text-align: justify;
+    column-count: 2;
+    column-gap: 40px;
+    padding: 0 20px;
+  }
+
+  .story-text p {
+    margin-bottom: 20px;
+    {% comment %} text-indent: 30px; {% endcomment %}
+  }
+
+  .story-text p:first-child {
+    text-indent: 0;
+  }
+
+  .story-text p:first-child::first-letter {
+    font-size: 3.5em;
+    line-height: 1;
+    float: left;
+    margin: 0 8px -8px 0;
+    color:rgb(0, 0, 0);
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(252, 197, 84, 0.2);
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Preload optimization for smoother transitions */
+  .image-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Mobile Responsive Styles */
+  @media screen and (max-width: 768px) {
+    .story-container {
+      padding: 0 15px;
+    }
+
+    .story-images-wrapper {
+      {% comment %} flex-direction: column; {% endcomment %}
+      height: auto;
+      {% comment %} border-radius: 10px; {% endcomment %}
+    }
+    .overlay-title , .overlay-text {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+    .image-container {
+      width: 100% !important;
+      height: 300px;
+    }
+
+    .image-container:hover {
+      width: 100% !important;
+    }
+
+    .image-container:hover + .image-container,
+    .image-container:has(+ .image-container:hover) {
+      width: 100% !important;
+    }
+
+    .image-overlay {
+      padding: 25px;
+      justify-content: flex-end;
+    }
+
+    .overlay-title {
+      font-size: 22px;
+    }
+
+    .overlay-text {
+      font-size: 16px;
+      max-width: 100%;
+    }
+
+    .story-text {
+      column-count: 1;
+      padding: 0;
+      text-align: left;
+    }
+
+    .story-heading {
+      font-size: 28px !important;
+    }
+
+    .story-text p:first-child::first-letter {
+      font-size: 2.5em;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .story-journey-section {
+      padding: 40px 0;
+    }
+
+    .story-container {
+      padding: 0 10px;
+    }
+
+    .story-images-wrapper {
+      height: auto;
+      margin-bottom: 40px;
+    }
+
+    .image-container {
+      height: 250px;
+    }
+
+    .image-overlay {
+      padding: 20px;
+    }
+
+    .overlay-title {
+      font-size: 20px;
+    }
+
+    .overlay-text {
+      font-size: 14px;
+    }
+  }
+
+  /* Reduce motion for users who prefer it */
+  @media (prefers-reduced-motion: reduce) {
+    .image-container,
+    .story-image,
+    .image-overlay,
+    .overlay-title,
+    .overlay-text {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="story-journey-section">
+  <div class="story-container">
+     {% if section.settings.main_heading != blank %}
+        <h2 class="story-heading">{{ section.settings.main_heading }}</h2>
+      {% endif %}
+    <div class="story-images-wrapper">
+      <!-- Childhood Image - 35% width -->
+      <div class="image-container first-image">
+        {% if section.settings.childhood_image %}
+          <img 
+            src="{{ section.settings.childhood_image | img_url: 'master' }}" 
+            alt="{{ section.settings.childhood_alt }}"
+            class="story-image"
+            loading="lazy"
+          >
+        {% else %}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'story-image' }}
+        {% endif %}
+        <div class="image-overlay">
+          <h3 class="overlay-title">{{ section.settings.childhood_title }}</h3>
+          <p class="overlay-text">{{ section.settings.childhood_caption }}</p>
+        </div>
+      </div>
+
+      <!-- Present Image - 65% width -->
+      <div class="image-container second-image">
+        {% if section.settings.present_image %}
+          <img 
+            src="{{ section.settings.present_image | img_url: 'master' }}" 
+            alt="{{ section.settings.present_alt }}"
+            class="story-image"
+            loading="lazy"
+          >
+        {% else %}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'story-image' }}
+        {% endif %}
+        <div class="image-overlay">
+          <h3 class="overlay-title">{{ section.settings.present_title }}</h3>
+          <p class="overlay-text">{{ section.settings.present_caption }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-content">
+     
+      
+      <div class="story-text">
+        {{ section.settings.story_content | newline_to_br }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Story Journey",
+  "tag": "section",
+  "class": "story-journey-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "image_picker",
+      "id": "childhood_image",
+      "label": "Childhood Image"
+    },
+    {
+      "type": "text",
+      "id": "childhood_alt",
+      "label": "Childhood Image Alt Text",
+      "default": "Childhood memories"
+    },
+    {
+      "type": "text",
+      "id": "childhood_title",
+      "label": "Childhood Overlay Title",
+      "default": "The Beginning"
+    },
+    {
+      "type": "text",
+      "id": "childhood_caption",
+      "label": "Childhood Overlay Caption",
+      "default": "Where dreams were born - a young boy with limitless imagination and love for horses"
+    },
+    {
+      "type": "image_picker",
+      "id": "present_image",
+      "label": "Present Image"
+    },
+    {
+      "type": "text",
+      "id": "present_alt",
+      "label": "Present Image Alt Text",
+      "default": "Present day"
+    },
+    {
+      "type": "text",
+      "id": "present_title",
+      "label": "Present Overlay Title",
+      "default": "The Legacy"
+    },
+    {
+      "type": "text",
+      "id": "present_caption",
+      "label": "Present Overlay Caption",
+      "default": "A worldwide authority in horsemanship, inspiring generations to follow their dreams"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "main_heading",
+      "label": "Main Heading",
+      "default": "A Journey of Passion & Purpose"
+    },
+    {
+      "type": "richtext",
+      "id": "story_content",
+      "label": "Story Content",
+      "default": "<p>Born in 1954 to a family with no horse background or financial means to support his passion, Pat Parelli's love for horses burned bright despite the obstacles before him. When traditional paths seemed impossible, he found mentors who believed in his potential and opened doors to knowledge that money couldn't buy. Through determination and countless hours of dedicated practice, he transformed what began as a young boy's distant dream into a life's calling.</p><p>Pat's unwavering commitment to learning and growth, combined with the guidance of those who invested in him, gradually built the foundation for something extraordinary. Today, he stands as a worldwide authority in horsemanship, but more importantly, as living proof that passion paired with opportunity can transcend any circumstance.</p><p>His journey from a horse-loving little boy with empty pockets to an international legend continues to inspire a simple truth: when we invest in someone's dream, we invest in possibilities that can change the world. Now, Pat Parelli dedicates his success to empowering others, ensuring that financial barriers never stand between deserving young people and their equine aspirations.</p><p>The H.O.R.S.E. Foundation represents the culmination of this legacy, dedicated to scholarshipping passionate horse lovers from around the globe and continuing the cycle of opportunity that once was given to him.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Design Settings"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 24,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Size",
+      "default": 36
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 14,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Text Size",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Story Journey",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}
