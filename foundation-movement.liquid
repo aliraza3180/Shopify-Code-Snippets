@@ -1,0 +1,559 @@
+<!-- sections/foundation-movement.liquid -->
+<section class="fund-ar-foundation-movement" id="fund-ar-foundation-{{ section.id }}">
+  <div class="fund-ar-foundation-container">
+    <div class="fund-ar-foundation-content">
+      
+      <!-- Main Heading -->
+      {% if section.settings.heading != blank %}
+        <h2 class="fund-ar-foundation-heading fund-ar-animate-on-scroll">
+          {{ section.settings.heading | escape }}
+        </h2>
+        {% if section.settings.show_heading_line %}
+          <div class="fund-ar-heading-line fund-ar-animate-on-scroll"></div>
+        {% endif %}
+      {% endif %}
+      
+      <!-- Description -->
+      {% if section.settings.description != blank %}
+        <div class="fund-ar-foundation-description fund-ar-animate-on-scroll">
+          {{ section.settings.description }}
+        </div>
+      {% endif %}
+      
+      <!-- Contact Info -->
+      {% if section.settings.contact_text != blank %}
+        <div class="fund-ar-foundation-contact fund-ar-animate-on-scroll">
+          {{ section.settings.contact_text }}
+          {% if section.settings.contact_email != blank %}
+            <a href="mailto:{{ section.settings.contact_email }}" class="fund-ar-contact-email">
+              {{ section.settings.contact_email }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+      
+      <!-- Quote -->
+      {% if section.settings.quote_text != blank %}
+        <blockquote class="fund-ar-foundation-quote fund-ar-animate-on-scroll">
+          <div class="fund-ar-quote-content">
+            "{{ section.settings.quote_text | escape }}"
+          </div>
+          {% if section.settings.quote_author != blank %}
+            <cite class="fund-ar-quote-author">— {{ section.settings.quote_author | escape }}</cite>
+          {% endif %}
+        </blockquote>
+      {% endif %}
+      
+      <!-- Call to Action Button (moved to end) -->
+      {% if section.settings.show_cta_button and section.settings.cta_text != blank and section.settings.cta_url != blank %}
+        <div class="fund-ar-foundation-cta fund-ar-animate-on-scroll">
+          <a href="{{ section.settings.cta_url }}" class="fund-ar-foundation-btn">
+            {{ section.settings.cta_text | escape }}
+          </a>
+        </div>
+      {% endif %}
+      
+    </div>
+  </div>
+</section>
+
+<style>
+  #fund-ar-foundation-{{ section.id }} {
+    background: {{ section.settings.background_color | default: '#ffffff' }};
+    color: {{ section.settings.text_color | default: '#333333' }};
+    padding: {{ section.settings.section_padding_top | default: 70 }}px 20px {{ section.settings.section_padding_bottom | default: 70 }}px;
+    border-top: 1px solid #f0f0f0;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-content {
+    text-align: {{ section.settings.text_alignment | default: 'center' }};
+  }
+  
+  /* Scroll Animation Styles */
+  #fund-ar-foundation-{{ section.id }} .fund-ar-animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s ease-out;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-animate-on-scroll.fund-ar-animate-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-animate-on-scroll:nth-child(1) {
+    transition-delay: 0.1s;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-animate-on-scroll:nth-child(2) {
+    transition-delay: 0.2s;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-animate-on-scroll:nth-child(3) {
+    transition-delay: 0.3s;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-animate-on-scroll:nth-child(4) {
+    transition-delay: 0.4s;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-animate-on-scroll:nth-child(5) {
+    transition-delay: 0.5s;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-heading {
+    font-size: {{ section.settings.heading_size | default: 36 }}px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: {% if section.settings.show_heading_line %}15px{% else %}20px{% endif %};
+    color: {{ section.settings.heading_color | default: '#000000' }};
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-heading-line {
+    width: {{ section.settings.line_width | default: 60 }}px;
+    height: {{ section.settings.line_height | default: 3 }}px;
+    background: {{ section.settings.line_color | default: '#fcc554' }};
+    margin: 0 auto 25px auto;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-description {
+    font-size: {{ section.settings.description_size | default: 17 }}px;
+    line-height: 1.7;
+    margin-bottom: 35px;
+    color: {{ section.settings.text_color | default: '#555555' }};
+    max-width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-contact {
+    font-size: 16px;
+    margin-bottom: 30px;
+    color: {{ section.settings.text_color | default: '#555555' }};
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-contact-email {
+    color: {{ section.settings.accent_color | default: '#fcc554' }};
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px solid {{ section.settings.accent_color | default: '#fcc554' }};
+    transition: opacity 0.2s ease;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-contact-email:hover {
+    opacity: 0.7;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-cta {
+    margin: 30px 0 0 0;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-btn {
+    display: inline-block;
+    background: {{ section.settings.button_bg_color | default: '#fcc554' }};
+    color: {{ section.settings.button_text_color | default: '#000000' }};
+    text-decoration: none;
+    padding: 15px 30px;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.2s ease;
+    border: 2px solid {{ section.settings.button_bg_color | default: '#fcc554' }};
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-btn:hover {
+    background: {{ section.settings.button_hover_bg | default: '#000000' }};
+    color: {{ section.settings.button_hover_text | default: '#ffffff' }};
+    border-color: {{ section.settings.button_hover_bg | default: '#000000' }};
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-quote {
+    background: {{ section.settings.quote_bg_color | default: '#fafafa' }};
+    border: 1px solid #eaeaea;
+    border-left: 4px solid {{ section.settings.accent_color | default: '#fcc554' }};
+    padding: 30px;
+    margin: 50px auto 30px auto;
+    border-radius: 6px;
+    max-width: 600px;
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-quote-content {
+    font-size: {{ section.settings.quote_size | default: 18 }}px;
+    font-style: italic;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    color: {{ section.settings.text_color | default: '#333333' }};
+  }
+  
+  #fund-ar-foundation-{{ section.id }} .fund-ar-quote-author {
+    display: block;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 600;
+    color: {{ section.settings.author_color | default: '#000000' }};
+    text-align: right;
+  }
+  
+  /* Mobile Responsiveness */
+  @media (max-width: 768px) {
+    #fund-ar-foundation-{{ section.id }} {
+      padding: {{ section.settings.mobile_padding_top | default: 50 }}px 20px {{ section.settings.mobile_padding_bottom | default: 50 }}px;
+    }
+    
+    #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-heading {
+      font-size: {{ section.settings.mobile_heading_size | default: 26 }}px;
+      margin-bottom: 18px;
+    }
+    
+    #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-description {
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+    
+    #fund-ar-foundation-{{ section.id }} .fund-ar-quote-content {
+      font-size: 16px;
+    }
+    
+    #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-quote {
+      padding: 25px;
+      margin: 40px auto 25px auto;
+    }
+    
+    #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-btn {
+      padding: 14px 26px;
+      font-size: 15px;
+    }
+    
+    #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-cta {
+      margin: 25px 0 0 0;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    #fund-ar-foundation-{{ section.id }} .fund-ar-foundation-btn {
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Scroll animation for fund-ar section
+  const fundArObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('fund-ar-animate-visible');
+      }
+    });
+  }, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  });
+
+  // Observe all animate elements in this specific section
+  const fundArSection = document.querySelector('#fund-ar-foundation-{{ section.id }}');
+  if (fundArSection) {
+    const fundArAnimateElements = fundArSection.querySelectorAll('.fund-ar-animate-on-scroll');
+    fundArAnimateElements.forEach(el => {
+      fundArObserver.observe(el);
+    });
+  }
+});
+</script>
+
+{% schema %}
+{
+  "name": "Foundation Movement",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content Settings"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Creating a Legacy Together"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_heading_line",
+      "label": "Show line below heading",
+      "default": true
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Together, we're creating something that will outlast us all—a legacy of compassionate, skilled horsemanship that honors the partnership between horse and human.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "contact_text",
+      "label": "Contact text",
+      "default": "<p>Questions about your donation? Contact us at</p>"
+    },
+    {
+      "type": "text",
+      "id": "contact_email",
+      "label": "Contact email",
+      "default": "foundation@parelli.com"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button text",
+      "default": "Make a Donation"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cta_button",
+      "label": "Show CTA button",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "quote_text",
+      "label": "Quote text (appears at bottom)",
+      "default": "This is our moment to ensure that everything we've built together continues forever. The horses deserve it, the humans deserve it, and the future generations deserve it."
+    },
+    {
+      "type": "text",
+      "id": "quote_author",
+      "label": "Quote author",
+      "default": "Pat Parelli"
+    },
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Color Settings"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Heading line color",
+      "default": "#fcc554"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color (borders, email link)",
+      "default": "#fcc554"
+    },
+    {
+      "type": "color",
+      "id": "quote_bg_color",
+      "label": "Quote background color",
+      "default": "#fafafa"
+    },
+    {
+      "type": "color",
+      "id": "author_color",
+      "label": "Quote author color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background color",
+      "default": "#fcc554"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg",
+      "label": "Button hover background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text",
+      "label": "Button hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 24,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "min": 14,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "label": "Description size",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "quote_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Quote size",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Heading Line Settings"
+    },
+    {
+      "type": "range",
+      "id": "line_width",
+      "min": 30,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Line width",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "line_height",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "label": "Line thickness",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 40,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 40,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 70
+    },
+    {
+      "type": "header",
+      "content": "Mobile Settings"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "min": 20,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile heading size",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 30,
+      "max": 70,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile top padding",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 30,
+      "max": 70,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile bottom padding",
+      "default": 50
+    }
+  ],
+  "presets": [
+    {
+      "name": "Foundation Movement"
+    }
+  ]
+}
+{% endschema %}
