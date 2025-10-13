@@ -1,0 +1,638 @@
+{%- liquid
+  assign section_id = section.id
+-%}
+
+<section id="gift-ar-EGM-{{ section_id }}" class="gift-ar-egm-section">
+  <div class="gift-ar-page-width gift-ar-egm__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="gift-ar-egm__heading gift-ar-h1 gift-ar-animate-on-scroll">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subheading != blank -%}
+      <div class="gift-ar-egm__subheading gift-ar-rte gift-ar-animate-on-scroll">{{ section.settings.subheading }}</div>
+    {%- endif -%}
+
+    <!-- Ruler Container -->
+    <div class="gift-ar-ruler-container gift-ar-animate-on-scroll">
+      <!-- The ruler line -->
+      <div class="gift-ar-ruler-line">
+        <div class="gift-ar-ruler-track"></div>
+        <div class="gift-ar-ruler-progress"></div>
+      </div>
+      
+      <!-- Points on the ruler -->
+      <div class="gift-ar-ruler-points">
+        {%- for block in section.blocks -%}
+          {%- assign point_position = forloop.index | minus: 1 | times: 100 | divided_by: section.blocks.size | minus: 1 -%}
+          {%- if forloop.last -%}
+            {%- assign point_position = 100 -%}
+          {%- elsif forloop.first -%}
+            {%- assign point_position = 0 -%}
+          {%- endif -%}
+          
+          <div class="gift-ar-ruler-point {% if forloop.first %}gift-ar-first-point{% elsif forloop.last %}gift-ar-last-point{% endif %}" 
+               style="--position: {{ point_position }}%;" 
+               data-index="{{ forloop.index }}"
+               {{ block.shopify_attributes }}>
+            
+            <!-- Point marker -->
+            <div class="gift-ar-point-marker">
+              <div class="gift-ar-point-dot">
+                {%- if section.settings.bullet_image != blank -%}
+                  <img src="{{ section.settings.bullet_image | image_url: width: 40 }}" alt="" loading="lazy">
+                {%- else -%}
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="12" r="10"/>
+                  </svg>
+                {%- endif -%}
+              </div>
+              
+              <!-- Amount label (always visible) -->
+              <div class="gift-ar-point-amount">
+                {%- if block.settings.amount != blank -%}
+                  {{ block.settings.amount }}
+                {%- endif -%}
+              </div>
+            </div>
+            
+            <!-- Content card (shows on hover/tap) -->
+            <div class="gift-ar-point-content">
+              <div class="gift-ar-content-card">
+                <div class="gift-ar-content-amount">{{ block.settings.amount }}</div>
+                <div class="gift-ar-content-text">{{ block.settings.text }}</div>
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <!-- Call to Action Button -->
+    {% if section.settings.show_cta_button and section.settings.cta_text != blank and section.settings.cta_url != blank %}
+      <div class="gift-ar-egm__cta gift-ar-animate-on-scroll">
+        <a href="{{ section.settings.cta_url }}" class="gift-ar-egm__btn">
+          {{ section.settings.cta_text | escape }}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  {% style %}
+    #gift-ar-EGM-{{ section_id }} { 
+      background: {{ section.settings.section_bg }}; 
+      color: {{ section.settings.text_color }}; 
+      overflow: visible;
+    }
+    
+    #gift-ar-EGM-{{ section_id }} .gift-ar-egm__inner { 
+      max-width: 1100px; 
+      margin-left: auto; 
+      margin-right: auto; 
+      padding: {{ section.settings.padding_y_mobile }}px {{ section.settings.padding_x_mobile }}px; 
+    }
+    
+    @media (min-width: 960px) { 
+      #gift-ar-EGM-{{ section_id }} .gift-ar-egm__inner { 
+        padding: {{ section.settings.padding_y_desktop }}px {{ section.settings.padding_x_desktop }}px; 
+        width: 80%;
+      } 
+    }
+    
+    /* Animations */
+    #gift-ar-EGM-{{ section_id }} .gift-ar-animate-on-scroll {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    
+    #gift-ar-EGM-{{ section_id }} .gift-ar-animate-on-scroll.gift-ar-animate-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Headings */
+    #gift-ar-EGM-{{ section_id }} .gift-ar-egm__heading { 
+      text-align: center; 
+      margin: 0 0 .75rem 0; 
+      font-size: {{ section.settings.heading_font_mobile }}px; 
+      color: {{ section.settings.heading_color }}; 
+    }
+    
+    @media (min-width: 960px) { 
+      #gift-ar-EGM-{{ section_id }} .gift-ar-egm__heading { 
+        font-size: {{ section.settings.heading_font_desktop }}px; 
+      } 
+    }
+    
+    #gift-ar-EGM-{{ section_id }} .gift-ar-egm__subheading { 
+      text-align: center; 
+      margin: 0 0 3rem 0; 
+      opacity: .9; 
+      font-size: {{ section.settings.subheading_font_mobile }}px; 
+      color: {{ section.settings.subheading_color }}; 
+    }
+    
+    @media (min-width: 960px) { 
+      #gift-ar-EGM-{{ section_id }} .gift-ar-egm__subheading { 
+        font-size: {{ section.settings.subheading_font_desktop }}px; 
+      } 
+    }
+    
+    /* Ruler Container */
+    #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-container {
+      position: relative;
+      margin: 200px 0 0px 0;
+      padding: 0px 0;
+    }
+    
+    /* Desktop: Horizontal Ruler (960px and up) */
+    @media (min-width: 960px) {
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-line {
+        position: relative;
+        height: 4px;
+        background: transparent;
+        margin: 80px 0;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-track {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 100%;
+        background: linear-gradient(90deg, {{ section.settings.ruler_start_color }}, {{ section.settings.ruler_end_color }});
+        opacity: 0.2;
+        border-radius: 2px;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-progress {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        background: linear-gradient(90deg, {{ section.settings.ruler_start_color }}, {{ section.settings.ruler_end_color }});
+        border-radius: 2px;
+        width: 0;
+        transition: width 2s ease;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-animate-visible .gift-ar-ruler-progress {
+        width: 100%;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-points {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        left: 0;
+        right: 0;
+        height: 0;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-point {
+        position: absolute;
+        left: var(--position);
+        transform: translateX(-50%);
+        z-index: 10;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-marker {
+        position: relative;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+        top: -11px;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-marker:hover {
+        transform: scale(1.1);
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-dot {
+        width: 24px;
+        height: 24px;
+        background: {{ section.settings.point_bg_color }};
+        border: 3px solid {{ section.settings.point_border_color }};
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        transition: all 0.3s ease;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-dot svg,
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-dot img {
+        width: 12px;
+        height: 12px;
+        color: {{ section.settings.bullet_color }};
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-point:hover .gift-ar-point-dot {
+        background: {{ section.settings.point_hover_bg }};
+        border-color: {{ section.settings.point_hover_border }};
+        transform: scale(1.3);
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-amount {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        margin-bottom: 12px;
+        font-weight: 700;
+        font-size: {{ section.settings.amount_font_size }}px;
+        color: {{ section.settings.amount_color }};
+        white-space: nowrap;
+        opacity: 0;
+        animation: fadeInUp 0.5s ease forwards;
+        animation-delay: calc(var(--position) * 0.01s + 0.5s);
+      }
+      
+      /* Default center-aligned content */
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-content {
+        position: absolute;
+        bottom: calc(100% + 50px);
+        left: 50%;
+        bottom:90px;
+        transform: translateX(-50%);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+        z-index: 100;
+        pointer-events: none;
+      }
+      
+      /* First point - align to left edge */
+      #gift-ar-EGM-{{ section_id }} .gift-ar-first-point .gift-ar-point-content {
+        left: -18px;
+        transform: translateX(0);
+      }
+      
+      /* Last point - align to right edge */
+      #gift-ar-EGM-{{ section_id }} .gift-ar-last-point .gift-ar-point-content {
+        left: auto;
+        right: -19px;
+        transform: translateX(0);
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-point:hover .gift-ar-point-content {
+        opacity: 1;
+        visibility: visible;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-content-card {
+        background: {{ section.settings.card_bg }};
+        border: 1px solid {{ section.settings.card_border }};
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        min-width: 280px;
+        max-width: 320px;
+        transform: translateY(10px);
+        transition: transform 0.4s ease;
+        position: relative;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-point:hover .gift-ar-content-card {
+        transform: translateY(0);
+      }
+      
+      /* Arrow for center-aligned cards */
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-point:not(.gift-ar-first-point):not(.gift-ar-last-point) .gift-ar-content-card::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 10px solid {{ section.settings.card_bg }};
+      }
+      
+      /* Arrow for first point (left-aligned) */
+      #gift-ar-EGM-{{ section_id }} .gift-ar-first-point .gift-ar-content-card::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 20px;
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 10px solid {{ section.settings.card_bg }};
+      }
+      
+      /* Arrow for last point (right-aligned) */
+      #gift-ar-EGM-{{ section_id }} .gift-ar-last-point .gift-ar-content-card::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        right: 20px;
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-top: 10px solid {{ section.settings.card_bg }};
+      }
+    }
+    
+    /* Mobile/Tablet: Vertical Ruler (below 960px) */
+    @media (max-width: 959px) {
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-container {
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        padding-left: 40px;
+        margin: 40px 0;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-line {
+        position: absolute;
+        left: 20px;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-track {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 100%;
+        background: linear-gradient(180deg, {{ section.settings.ruler_start_color }}, {{ section.settings.ruler_end_color }});
+        opacity: 0.2;
+        border-radius: 2px;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-progress {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: linear-gradient(180deg, {{ section.settings.ruler_start_color }}, {{ section.settings.ruler_end_color }});
+        border-radius: 2px;
+        height: 0;
+        transition: height 2s ease;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-animate-visible .gift-ar-ruler-progress {
+        height: 100%;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-points {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-ruler-point {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        opacity: 0;
+        animation: fadeInLeft 0.5s ease forwards;
+        animation-delay: calc(0.1s * var(--position) / 100 + 0.5s);
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-marker {
+        position: absolute;
+        left: -28px;
+        top: 20px;
+        z-index: 10;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-dot {
+        width: 20px;
+        height: 20px;
+        background: {{ section.settings.point_bg_color }};
+        border: 3px solid {{ section.settings.point_border_color }};
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-dot svg,
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-dot img {
+        width: 10px;
+        height: 10px;
+        color: {{ section.settings.bullet_color }};
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-amount {
+        display: none;
+      }
+      
+      /* Content always visible on mobile/tablet */
+      #gift-ar-EGM-{{ section_id }} .gift-ar-point-content {
+        position: relative;
+        opacity: 1;
+        visibility: visible;
+        margin-left: 20px;
+        width: 100%;
+      }
+      
+      #gift-ar-EGM-{{ section_id }} .gift-ar-content-card {
+        background: {{ section.settings.card_bg }};
+        border: 1px solid {{ section.settings.card_border }};
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        width: 100%;
+      }
+    }
+    
+    /* Content styling */
+    #gift-ar-EGM-{{ section_id }} .gift-ar-content-amount {
+      font-weight: 700;
+      font-size: {{ section.settings.amount_font_size }}px;
+      color: {{ section.settings.amount_color }};
+      margin-bottom: 8px;
+    }
+    
+    #gift-ar-EGM-{{ section_id }} .gift-ar-content-text {
+      font-size: {{ section.settings.item_font_mobile }}px;
+      color: {{ section.settings.item_text_color }};
+      line-height: 1.5;
+    }
+    
+    @media (min-width: 960px) {
+      #gift-ar-EGM-{{ section_id }} .gift-ar-content-text {
+        font-size: {{ section.settings.item_font_desktop }}px;
+      }
+    }
+    
+    /* CTA Button */
+    #gift-ar-EGM-{{ section_id }} .gift-ar-egm__cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+    
+    #gift-ar-EGM-{{ section_id }} .gift-ar-egm__btn {
+      display: inline-block;
+      background: {{ section.settings.button_bg_color }};
+      color: {{ section.settings.button_text_color }};
+      text-decoration: none;
+      padding: 15px 30px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      border: 2px solid {{ section.settings.button_bg_color }};
+    }
+    
+    #gift-ar-EGM-{{ section_id }} .gift-ar-egm__btn:hover {
+      background: {{ section.settings.button_hover_bg }};
+      color: {{ section.settings.button_hover_text }};
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      border-color: {{ section.settings.button_hover_bg }};
+    }
+    
+    @media (max-width: 480px) {
+      #gift-ar-EGM-{{ section_id }} .gift-ar-egm__btn {
+        width: 100%;
+      }
+    }
+    
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+    
+    @keyframes fadeInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+  {% endstyle %}
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const giftArSection = document.querySelector('#gift-ar-EGM-{{ section_id }}');
+  if (!giftArSection) return;
+  
+  // Scroll animation observer
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('gift-ar-animate-visible');
+        
+        // Add staggered animation to points
+        const points = entry.target.querySelectorAll('.gift-ar-ruler-point');
+        points.forEach((point, index) => {
+          point.style.setProperty('--delay', `${index * 0.1}s`);
+        });
+      }
+    });
+  }, {
+    threshold: 0.2,
+    rootMargin: '0px 0px -50px 0px'
+  });
+  
+  const animateElements = giftArSection.querySelectorAll('.gift-ar-animate-on-scroll');
+  animateElements.forEach(el => observer.observe(el));
+  
+  // Touch support for mobile (below 960px)
+  if (window.matchMedia('(max-width: 959px)').matches) {
+    const points = giftArSection.querySelectorAll('.gift-ar-ruler-point');
+    points.forEach(point => {
+      point.addEventListener('click', function(e) {
+        // Toggle active state on mobile if needed
+        this.classList.toggle('active');
+      });
+    });
+  }
+});
+</script>
+
+{% schema %}
+{
+  "name": "Every Gift Matters",
+  "class": "section-every-gift-matters-ruler",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Every Gift Matters" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Your seeding donation helps us build something extraordinary." },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "section_bg", "label": "Section background", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Section base text color", "default": "#111111" },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#111111" },
+    { "type": "color", "id": "subheading_color", "label": "Subheading color", "default": "#333333" },
+    { "type": "header", "content": "Ruler Design" },
+    { "type": "color", "id": "ruler_start_color", "label": "Ruler gradient start", "default": "#8a2d2d" },
+    { "type": "color", "id": "ruler_end_color", "label": "Ruler gradient end", "default": "#fcc554" },
+    { "type": "color", "id": "point_bg_color", "label": "Point background", "default": "#ffffff" },
+    { "type": "color", "id": "point_border_color", "label": "Point border", "default": "#8a2d2d" },
+    { "type": "color", "id": "point_hover_bg", "label": "Point hover background", "default": "#fcc554" },
+    { "type": "color", "id": "point_hover_border", "label": "Point hover border", "default": "#fcc554" },
+    { "type": "color", "id": "amount_color", "label": "Amount text color", "default": "#8a2d2d" },
+    { "type": "range", "id": "amount_font_size", "label": "Amount font size", "min": 14, "max": 24, "step": 1, "unit": "px", "default": 18 },
+    { "type": "header", "content": "Card Design" },
+    { "type": "color", "id": "card_bg", "label": "Card background", "default": "#ffffff" },
+    { "type": "color", "id": "card_border", "label": "Card border", "default": "#e6e6e6" },
+    { "type": "color", "id": "item_text_color", "label": "Card text color", "default": "#111111" },
+    { "type": "header", "content": "Typography" },
+    { "type": "range", "id": "heading_font_mobile", "label": "Heading font (mobile)", "min": 16, "max": 48, "step": 1, "unit": "px", "default": 28 },
+    { "type": "range", "id": "heading_font_desktop", "label": "Heading font (desktop)", "min": 18, "max": 72, "step": 1, "unit": "px", "default": 38 },
+    { "type": "range", "id": "subheading_font_mobile", "label": "Subheading font (mobile)", "min": 12, "max": 28, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "subheading_font_desktop", "label": "Subheading font (desktop)", "min": 14, "max": 36, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "item_font_mobile", "label": "Item font (mobile)", "min": 12, "max": 22, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "item_font_desktop", "label": "Item font (desktop)", "min": 12, "max": 28, "step": 1, "unit": "px", "default": 16 },
+    { "type": "header", "content": "Icons" },
+    { "type": "image_picker", "id": "bullet_image", "label": "Custom bullet icon (optional)" },
+    { "type": "color", "id": "bullet_color", "label": "Default bullet color", "default": "#8a2d2d" },
+    { "type": "header", "content": "Call to Action" },
+    { "type": "checkbox", "id": "show_cta_button", "label": "Show CTA button", "default": true },
+    { "type": "text", "id": "cta_text", "label": "Button text", "default": "Make a Gift Today" },
+    { "type": "url", "id": "cta_url", "label": "Button link" },
+    { "type": "color", "id": "button_bg_color", "label": "Button background", "default": "#fcc554" },
+    { "type": "color", "id": "button_text_color", "label": "Button text color", "default": "#000000" },
+    { "type": "color", "id": "button_hover_bg", "label": "Button hover background", "default": "#000000" },
+    { "type": "color", "id": "button_hover_text", "label": "Button hover text color", "default": "#ffffff" },
+    { "type": "header", "content": "Spacing" },
+    { "type": "range", "id": "padding_x_mobile", "min": 0, "max": 48, "step": 2, "unit": "px", "label": "Horizontal padding (mobile)", "default": 16 },
+    { "type": "range", "id": "padding_y_mobile", "min": 0, "max": 72, "step": 2, "unit": "px", "label": "Vertical padding (mobile)", "default": 32 },
+    { "type": "range", "id": "padding_x_desktop", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Horizontal padding (desktop)", "default": 24 },
+    { "type": "range", "id": "padding_y_desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "Vertical padding (desktop)", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Gift Point",
+      "settings": [
+        { "type": "text", "id": "amount", "label": "Amount", "default": "$50" },
+        { "type": "richtext", "id": "text", "label": "Description", "default": "<p>Provides educational materials for one student</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Every Gift Matters - Ruler",
+      "blocks": [
+        { "type": "point", "settings": { "amount": "$50", "text": "<p>Provides educational materials for one student</p>" } },
+        { "type": "point", "settings": { "amount": "$750", "text": "<p>Sponsors a month of housing for a scholarship recipient</p>" } },
+        { "type": "point", "settings": { "amount": "$2,500", "text": "<p>Funds curriculum development for ethical horsemanship programs</p>" } },
+        { "type": "point", "settings": { "amount": "$7,500", "text": "<p>Supports world-class training equipment for students</p>" } },
+        { "type": "point", "settings": { "amount": "$15,000", "text": "<p>Establishes a named scholarship for a deserving future horseman</p>" } },
+        { "type": "point", "settings": { "amount": "$25,000+", "text": "<p>Becomes a cornerstone gift toward our perpetual campus development, with the opportunity to name a training area at Parelli Landing in your honor</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
