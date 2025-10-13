@@ -1,0 +1,1030 @@
+{% comment %}
+  Story Telling Slider Section with Multiple Images per Slide
+  Features: Auto-sliding background images, Modal for full story, Single column layout
+{% endcomment %}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --theme-color: #FBC35F;
+    --slide-duration: {{ section.settings.slide_duration }}s;
+    --image-duration: 2s;
+  }
+
+  .story-slider-wrapper {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #000;
+  }
+
+  @media (max-width: 768px) {
+    .story-slider-wrapper {
+      height: 100vh;
+    }
+  }
+
+  .story-slider-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Story Slides */
+  .story-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s ease-in-out;
+  }
+
+  .story-slide.active {
+    opacity: 1;
+    z-index: 2;
+  }
+
+  /* Background Images Container */
+  .slide-images-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .slide-background-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+  }
+
+  .slide-background-image.active {
+    opacity: 1;
+  }
+
+  .slide-background-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Overlay */
+  .story-slide-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.3) 100%);
+    z-index: 1;
+  }
+
+  /* Content Styling */
+  .story-content-wrapper {
+    position: absolute;
+    top: 20%;
+    left: 90px;
+    transform: translateY(-50%);
+    max-width: 700px;
+    z-index: 3;
+    opacity: 0;
+    animation: fadeInLeft 1s ease forwards;
+    animation-delay: 0.5s;
+  }
+
+  @media (max-width: 1200px) {
+    .story-content-wrapper {
+      left: 90px;
+      
+    }
+  }
+
+  @media (max-width: 768px) {
+    .story-content-wrapper {
+      left: 50px;
+      right: 50px;
+      max-width: calc(100% - 40px);
+    }
+  }
+
+  @media (max-width: 500px) {
+    .story-content-wrapper {
+      left: 20px;
+      right: 20px;
+      max-width: calc(100% - 40px);
+    }
+  }
+
+  @keyframes fadeInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-30px) translateY(-50%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0) translateY(-50%);
+    }
+  }
+
+  .story-number {
+    font-size: clamp(0.8rem, 1.5vw, 1rem);
+    color: var(--theme-color);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+
+  .story-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: bold;
+    color: #ffffff;
+    text-align: left;
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+
+  .story-author {
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    color: var(--theme-color);
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .story-excerpt {
+    font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+    color: #ffffff;
+    line-height: 1.7;
+    margin-bottom: 30px;
+    opacity: 0.9;
+    max-height: 200px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  @media (max-width: 768px) {
+    .story-excerpt {
+      max-height: 150px;
+    }
+  }
+
+  .read-full-story-btn {
+    display: inline-block;
+    padding: 14px 36px;
+    background-color: var(--theme-color);
+    color: #000;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: clamp(0.85rem, 1.5vw, 0.95rem);
+    border: 2px solid var(--theme-color);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+
+  .read-full-story-btn:hover {
+    background-color: transparent;
+    color: var(--theme-color);
+    transform: translateY(-2px);
+  }
+
+  /* Navigation */
+  .slider-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    background-color: rgba(0, 0, 0, 0.5);
+    border: 2px solid var(--theme-color);
+    color: white;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .slider-nav:hover {
+    background-color: var(--theme-color);
+    color: #000;
+  }
+
+  .slider-nav.prev {
+    left: 10px;
+  }
+
+  .slider-nav.next {
+    right: 14px;
+  }
+
+  @media (max-width: 768px) {
+    .slider-nav {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  /* Indicators */
+  .slider-indicators {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    z-index: 10;
+  }
+
+  .indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .indicator.active {
+    width: 40px;
+    height: 6px;
+    background-color: var(--theme-color);
+  }
+
+  /* Modal Styles - Updated with white background and fixed positioning */
+  .story-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    z-index: 9999;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .story-modal.active {
+    display: flex;
+  }
+
+  .modal-container {
+    position: relative;
+    width: 95%;
+    height: 98vh;
+    max-width: 900px;
+    background-color:rgb(150, 141, 141);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Modal Header - Made more compact */
+  .modal-header {
+    position: relative;
+    background-color: #f8f8f8;
+    padding: 8px 15px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .modal-header-title {
+    color: #333;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .modal-close {
+    width: 30px;
+    height: 30px;
+    background-color: var(--theme-color);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .modal-close:hover {
+    transform: rotate(90deg);
+    background-color: #d7cfcf;
+  }
+
+  /* Modal Body */
+  .modal-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+overflow-y: auto;
+    background-color: #ffffff;
+  }
+
+  /* Modal Images Section - Fixed positioning removed */
+  .modal-images-section {
+    position: relative;
+    width: 100%;
+    height: 60%;
+    min-height: 250px;
+    overflow: hidden;
+    background-color: #f0f0f0;
+    flex-shrink: 0;
+  }
+
+  .modal-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+  }
+
+  .modal-image.active {
+    opacity: 1;
+  }
+
+  .modal-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Modal Content Section */
+  .modal-content-section {
+    flex: 1;
+    padding: 25px;
+    
+    background-color: #ffffff;
+  }
+
+  @media (max-width: 768px) {
+    .modal-container {
+      width: 95%;
+      height: 95vh;
+    }
+
+    .modal-content-section {
+      padding: 20px;
+    }
+
+    .modal-images-section {
+      height: 30%;
+      min-height: 200px;
+    }
+
+    .modal-header {
+      padding: 6px 12px;
+    }
+.slider-nav {
+    top: unset;
+    bottom: 20%; 
+  }
+    .modal-header-title {
+      font-size: 0.8rem;
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .modal-story-number {
+    color: var(--theme-color);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+
+  .modal-story-title {
+    color: #333;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    margin-bottom: 15px;
+    line-height: 1.2;
+    text-align: left;
+    font-weight: bold;
+  }
+
+  .modal-story-author {
+    color: #000;
+    font-size: 1.1rem;
+    font-style: italic;
+    margin-bottom: 25px;
+  }
+
+  .modal-story-content {
+    color: #444;
+    font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+    line-height: 1.7;
+  }
+
+  .modal-story-content p {
+    margin-bottom: 18px;
+  }
+
+  /* Image indicators in modal */
+  .modal-image-indicators {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 5;
+  }
+
+  .modal-image-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.5);
+    transition: all 0.3s ease;
+  }
+
+  .modal-image-indicator.active {
+    width: 24px;
+    border-radius: 3px;
+    background-color: var(--theme-color);
+  }
+
+  /* Loading animation */
+  .story-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--theme-color);
+    font-size: 1.2rem;
+    z-index: 100;
+  }
+
+  /* Custom scrollbar for modal content */
+  .modal-body::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .modal-body::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+  }
+
+  .modal-body::-webkit-scrollbar-thumb {
+    background: var(--theme-color);
+    border-radius: 3px;
+  }
+
+  .modal-body::-webkit-scrollbar-thumb:hover {
+    background: #333;
+  }
+</style>
+
+<div class="story-slider-wrapper" data-autoplay="{{ section.settings.autoplay }}" data-duration="{{ section.settings.slide_duration }}">
+  <div class="story-slider-container">
+    {% for block in section.blocks %}
+      <div class="story-slide {% if forloop.first %}active{% endif %}" 
+           data-slide-index="{{ forloop.index0 }}"
+           data-story-id="story-{{ block.id }}"
+           {{ block.shopify_attributes }}>
+        
+        <!-- Background Images Container -->
+        <div class="slide-images-container">
+          {% assign image_list = block.settings.image_list | split: ',' %}
+          {% for image_handle in image_list %}
+            {% assign trimmed_handle = image_handle | strip %}
+            {% if trimmed_handle != blank %}
+              <div class="slide-background-image {% if forloop.first %}active{% endif %}" data-image-index="{{ forloop.index0 }}">
+                {% assign image_key = 'image_' | append: forloop.index %}
+                {% if block.settings[image_key] != blank %}
+                  {{ block.settings[image_key] | image_url: width: 1920 | image_tag: loading: 'lazy' }}
+                {% else %}
+                  {{ 'lifestyle-' | append: forloop.index | placeholder_svg_tag }}
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+        
+        <!-- Overlay -->
+        <div class="story-slide-overlay"></div>
+        
+        <!-- Content -->
+        <div class="story-content-wrapper">
+          {% if block.settings.story_number != blank %}
+            <div class="story-number">Story {{ block.settings.story_number }}</div>
+          {% endif %}
+          
+          {% if block.settings.story_title != blank %}
+            <h2 class="story-title">{{ block.settings.story_title }}</h2>
+          {% endif %}
+          
+          {% if block.settings.story_author != blank %}
+            <div class="story-author">{{ block.settings.story_author }}</div>
+          {% endif %}
+          
+          {% if block.settings.story_excerpt != blank %}
+            <div class="story-excerpt">
+              {{ block.settings.story_excerpt }}
+            </div>
+          {% endif %}
+          
+          <button class="read-full-story-btn" data-story-id="story-{{ block.id }}">
+            Read Full Story
+          </button>
+        </div>
+      </div>
+    {% endfor %}
+    
+    <!-- Navigation -->
+    <button class="slider-nav prev" aria-label="Previous slide">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    
+    <button class="slider-nav next" aria-label="Next slide">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+    
+    <!-- Indicators -->
+    <div class="slider-indicators">
+      {% for block in section.blocks %}
+        <span class="indicator {% if forloop.first %}active{% endif %}" data-slide="{{ forloop.index0 }}"></span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Story Modals -->
+{% for block in section.blocks %}
+  <div class="story-modal" id="modal-story-{{ block.id }}">
+    <div class="modal-container">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div class="modal-header-title">
+          {% if block.settings.story_number != blank %}
+            Story {{ block.settings.story_number }}
+          {% else %}
+            Full Story
+          {% endif %}
+        </div>
+        <button class="modal-close" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="5" x2="15" y2="15"></line>
+            <line x1="15" y1="5" x2="5" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <!-- Images Section -->
+        <div class="modal-images-section">
+          {% assign image_list = block.settings.image_list | split: ',' %}
+          {% for image_handle in image_list %}
+            {% assign trimmed_handle = image_handle | strip %}
+            {% if trimmed_handle != blank %}
+              {% assign image_key = 'image_' | append: forloop.index %}
+              <div class="modal-image {% if forloop.first %}active{% endif %}" data-modal-image-index="{{ forloop.index0 }}">
+                {% if block.settings[image_key] != blank %}
+                  {{ block.settings[image_key] | image_url: width: 800 | image_tag: loading: 'lazy' }}
+
+                {% comment %} {% else %}
+                  {{ 'lifestyle-' | append: forloop.index | placeholder_svg_tag }} {% endcomment %}
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+          
+          <!-- Image Indicators -->
+          <div class="modal-image-indicators">
+            {% for image_handle in image_list %}
+              {% assign trimmed_handle = image_handle | strip %}
+              {% if trimmed_handle != blank %}
+                <span class="modal-image-indicator {% if forloop.first %}active{% endif %}" data-modal-indicator="{{ forloop.index0 }}"></span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        
+        <!-- Content Section -->
+        <div class="modal-content-section">
+          {% if block.settings.story_number != blank %}
+            <div class="modal-story-number">Story {{ block.settings.story_number }}</div>
+          {% endif %}
+          
+          {% if block.settings.story_title != blank %}
+            <h2 class="modal-story-title">{{ block.settings.story_title }}</h2>
+          {% endif %}
+          
+          {% if block.settings.story_author != blank %}
+            <div class="modal-story-author">{{ block.settings.story_author }}</div>
+          {% endif %}
+          
+          {% if block.settings.full_story != blank %}
+            <div class="modal-story-content">
+              {{ block.settings.full_story }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const sliderWrapper = document.querySelector('.story-slider-wrapper');
+    const slides = sliderWrapper.querySelectorAll('.story-slide');
+    const indicators = sliderWrapper.querySelectorAll('.indicator');
+    const prevBtn = sliderWrapper.querySelector('.slider-nav.prev');
+    const nextBtn = sliderWrapper.querySelector('.slider-nav.next');
+    
+    let currentSlide = 0;
+    let autoplayInterval;
+    let imageIntervals = {};
+    
+    const autoplay = sliderWrapper.dataset.autoplay === 'true';
+    const slideDuration = parseInt(sliderWrapper.dataset.duration) * 1000;
+    const imageDuration = 2000; // 2 seconds per image
+    
+    // Function to cycle images within a slide
+    function cycleSlideImages(slideElement) {
+      const images = slideElement.querySelectorAll('.slide-background-image');
+      if (images.length <= 1) return null;
+      
+      let currentImageIndex = 0;
+      
+      return setInterval(() => {
+        images[currentImageIndex].classList.remove('active');
+        currentImageIndex = (currentImageIndex + 1) % images.length;
+        images[currentImageIndex].classList.add('active');
+      }, imageDuration);
+    }
+    
+    // Function to cycle modal images
+    function cycleModalImages(modalElement) {
+      const images = modalElement.querySelectorAll('.modal-image');
+      const indicators = modalElement.querySelectorAll('.modal-image-indicator');
+      if (images.length <= 1) return null;
+      
+      let currentImageIndex = 0;
+      
+      return setInterval(() => {
+        images[currentImageIndex].classList.remove('active');
+        indicators[currentImageIndex].classList.remove('active');
+        currentImageIndex = (currentImageIndex + 1) % images.length;
+        images[currentImageIndex].classList.add('active');
+        indicators[currentImageIndex].classList.add('active');
+      }, imageDuration);
+    }
+    
+    function goToSlide(index) {
+      // Clear existing intervals
+      clearInterval(autoplayInterval);
+      Object.values(imageIntervals).forEach(interval => clearInterval(interval));
+      imageIntervals = {};
+      
+      // Update slides
+      slides[currentSlide].classList.remove('active');
+      slides[index].classList.add('active');
+      
+      // Update indicators
+      indicators[currentSlide].classList.remove('active');
+      indicators[index].classList.add('active');
+      
+      // Reset content animation
+      const newSlideContent = slides[index].querySelector('.story-content-wrapper');
+      if (newSlideContent) {
+        newSlideContent.style.animation = 'none';
+        setTimeout(() => {
+          newSlideContent.style.animation = '';
+        }, 10);
+      }
+      
+      // Start image cycling for active slide
+      const slideId = slides[index].dataset.storyId;
+      imageIntervals[slideId] = cycleSlideImages(slides[index]);
+      
+      // Calculate total time for this slide
+      const slideImages = slides[index].querySelectorAll('.slide-background-image');
+      const totalSlideTime = Math.max(slideImages.length * imageDuration, slideDuration);
+      
+      // Set up autoplay for next slide
+      if (autoplay) {
+        autoplayInterval = setTimeout(() => {
+          goToSlide((index + 1) % slides.length);
+        }, totalSlideTime);
+      }
+      
+      currentSlide = index;
+    }
+    
+    // Navigation buttons
+    prevBtn.addEventListener('click', () => {
+      const prevIndex = currentSlide === 0 ? slides.length - 1 : currentSlide - 1;
+      goToSlide(prevIndex);
+    });
+    
+    nextBtn.addEventListener('click', () => {
+      goToSlide((currentSlide + 1) % slides.length);
+    });
+    
+    // Indicator clicks
+    indicators.forEach((indicator, index) => {
+      indicator.addEventListener('click', () => goToSlide(index));
+    });
+    
+    // Modal functionality
+    const readButtons = document.querySelectorAll('.read-full-story-btn');
+    const modals = document.querySelectorAll('.story-modal');
+    const modalCloseButtons = document.querySelectorAll('.modal-close');
+    let modalImageIntervals = {};
+    
+    readButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const storyId = button.dataset.storyId;
+        const modal = document.getElementById('modal-' + storyId);
+        if (modal) {
+          modal.classList.add('active');
+          document.body.style.overflow = 'hidden';
+          
+          // Start image cycling in modal
+          modalImageIntervals[storyId] = cycleModalImages(modal);
+        }
+      });
+    });
+    
+    modalCloseButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const modal = button.closest('.story-modal');
+        if (modal) {
+          modal.classList.remove('active');
+          document.body.style.overflow = '';
+          
+          // Clear modal image interval
+          const storyId = modal.id.replace('modal-', '');
+          if (modalImageIntervals[storyId]) {
+            clearInterval(modalImageIntervals[storyId]);
+            delete modalImageIntervals[storyId];
+          }
+          
+          // Reset images to first
+          const images = modal.querySelectorAll('.modal-image');
+          const indicators = modal.querySelectorAll('.modal-image-indicator');
+          images.forEach((img, idx) => {
+            img.classList.toggle('active', idx === 0);
+          });
+          indicators.forEach((ind, idx) => {
+            ind.classList.toggle('active', idx === 0);
+          });
+        }
+      });
+    });
+    
+    // Close modal on escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        modals.forEach(modal => {
+          if (modal.classList.contains('active')) {
+            modal.querySelector('.modal-close').click();
+          }
+        });
+      }
+    });
+    
+    // Close modal on click outside
+    modals.forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.querySelector('.modal-close').click();
+        }
+      });
+    });
+    
+    // Initialize first slide
+    if (autoplay) {
+      goToSlide(0);
+    } else {
+      // Just start image cycling for first slide
+      const firstSlideId = slides[0].dataset.storyId;
+      imageIntervals[firstSlideId] = cycleSlideImages(slides[0]);
+    }
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (!document.querySelector('.story-modal.active')) {
+        if (e.key === 'ArrowLeft') {
+          const prevIndex = currentSlide === 0 ? slides.length - 1 : currentSlide - 1;
+          goToSlide(prevIndex);
+        } else if (e.key === 'ArrowRight') {
+          goToSlide((currentSlide + 1) % slides.length);
+        }
+      }
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Story Telling Slider",
+  "tag": "section",
+  "class": "story-telling-slider-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Enable Autoplay",
+      "default": true,
+      "info": "Auto-advance to next story after all images have been shown"
+    },
+    {
+      "type": "range",
+      "id": "slide_duration",
+      "label": "Minimum Story Duration (seconds)",
+      "min": 5,
+      "max": 20,
+      "step": 1,
+      "default": 10,
+      "info": "Minimum time per story (or until all images cycle)"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "story",
+      "name": "Story",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Story Information"
+        },
+        {
+          "type": "text",
+          "id": "story_number",
+          "label": "Story Number",
+          "default": "01"
+        },
+        {
+          "type": "text",
+          "id": "story_title",
+          "label": "Story Title",
+          "default": "My Life Through The Parelli Program"
+        },
+        {
+          "type": "text",
+          "id": "story_author",
+          "label": "Story Author",
+          "default": "Joey Rinnaldi - 3 Star Parelli Professional"
+        },
+        {
+          "type": "richtext",
+          "id": "story_excerpt",
+          "label": "Story Excerpt (Preview)",
+          "default": "<p>My tale has to begin with the love my parents shared for horses. Thanks to them, I was born on a ranch, where my journey began. They put me on a horse's back when I was three days old...</p>",
+          "info": "Short preview text shown on the slide"
+        },
+        {
+          "type": "richtext",
+          "id": "full_story",
+          "label": "Full Story Content",
+          "default": "<p>Full story content goes here. This will be displayed in the modal when 'Read Full Story' is clicked.</p>",
+          "info": "Complete story content for the modal"
+        },
+        {
+          "type": "header",
+          "content": "Images Configuration"
+        },
+        {
+          "type": "paragraph",
+          "content": "Add up to 10 images that will auto-slide in the background (2 seconds each)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "Image 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "Image 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "Image 3"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_4",
+          "label": "Image 4"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_5",
+          "label": "Image 5"
+        },
+        {
+          "type": "text",
+          "id": "image_list",
+          "label": "Active Images List",
+          "default": "1,2,3",
+          "info": "Comma-separated list of image numbers to use (e.g., '1,2,3,4')"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Isabella's SISU Story",
+      "blocks": [
+        {
+          "type": "story",
+          "settings": {
+            "story_number": "01",
+            "story_title": "SISU - From Music to Horses",
+            "story_author": "Isabella Bognermayr - 2 Star Parelli Professional, Austria",
+            "story_excerpt": "<p>I put my heart and soul into motivating and training people and their horses. My greatest motivation is to turn weaknesses into strengths and strengths into superpowers. Like many, I wanted to ride as a girl but soon realized I didn't think it was the right way to handle horses...</p>",
+            "full_story": "<p>I put my heart and soul into motivating and training people and their horses. My greatest motivation is to turn weaknesses into strengths and strengths into superpowers.</p><p>Being a Parelli instructor means giving people and their horses a brighter future, or often a future together. Pat's system allows me to provide them with tools, principles, meaning, purpose, and values, enabling them to create understanding. I love teaching and representing Pat's system with full commitment.</p><p>Like many, I wanted to ride as a girl but soon realized I didn't think it was the right way to handle horses. So, my riding career ended before it could begin, after just a few riding lessons. It wasn't until I was 20 that my path led me back to horses due to a severe stroke of fate. Before that, my path was shaped by music and acting, as my father was a composer and music producer.</p><p>After a short time, \"La Luna,\" the horse of my heart, came into my life. She was a sensitive, untrained mare who taught me patience and a close bond. The most beautiful gift she left me was my most loyal companion. Sisquo is now 23 years old, and it was with him that my journey with the Parelli program began.</p><p>My enchanting daughter, Franziska, was born in 2020. She also had her debut with Parelli at the Austrian Inspiration Days. Since then, her wish has been to become the greatest rider. She would like to film her Level 1 with her pony soon. She is only 3.5 years old. I couldn't be prouder because she shows me every day how natural and easy it is to deal with horses when you expect \"nothing\" from them except their trust and friendship.</p>",
+            "image_list": "1,2,3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Joey's Ranch Story",
+      "blocks": [
+        {
+          "type": "story",
+          "settings": {
+            "story_number": "02",
+            "story_title": "My Life Through The Parelli Program",
+            "story_author": "Joey Rinnaldi - 3 Star Parelli Professional",
+            "story_excerpt": "<p>My tale has to begin with the love my parents shared for horses. Thanks to them, I was born on a ranch, where my journey began. They put me on a horse's back when I was three days old, right after I left the hospital. One could say that I never got down...</p>",
+            "full_story": "<p>My tale has to begin with the love my parents shared for horses. Thanks to them, I was born on a ranch, where my journey began.</p><p>They put me on a horse's back when I was three days old, right after I left the hospital. One could say that I never got down.</p><p>My father was training ranch and cutting horses and was teaching people to ride horses until one day, in 1989, he read an article about Pat in Western Horseman. He was very impressed, but we didn't have an instructor to teach the program in Italy, so he waited. In 1998, Pat came to Italy for a demo, and after witnessing with his own eyes, my father decided never to train a horse again without those principles.</p><p>That was our new beginning.</p><p>I was 11 years old when I participated in my first Parelli clinic and swore I would become a Parelli Instructor one day.</p><p>I carried my dream forward thanks to many horses, but the first one was a quarter named Buckaroo Quixote. He was a once-in-a-lifetime horse. The one that lets you learn the great lessons in life: to keep focusing on your dreams, stay humble and have fun with your horse.</p><p>Right now, I travel across Italy, and Europe for clinics, private lessons both online and in person. I have two headquarters: Double J Ranch, where I was born and raised, and JS Foundation Station, where, with my wife Silvia (also a 3-star Parelli Instructor), we train colts and hold intensive weeks and private lessons.</p><p>We've recently become parents, and I hope my daughter, Lily Rose, has the talent of a future horsewoman. We had to keep the tradition alive, so, just like me, she was put on a horse's back when she was three days old!</p>",
+            "image_list": "1,2,3,4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Livia's Competition Story",
+      "blocks": [
+        {
+          "type": "story",
+          "settings": {
+            "story_number": "03",
+            "story_title": "Trust & Harmony",
+            "story_author": "Livia Glaser - 3 Star Parelli Professional and HDS from Austria",
+            "story_excerpt": "<p>I want to share with you my highlight of this year's competition season. I was at a National Working Equitation Competition in Austria with my two mares, Saphira W and Pretty Romantic S. I started in two different difficulty classes with them...</p>",
+            "full_story": "<p>I want to share with you my highlight of this year's competition season. I was at a National Working Equitation Competition in Austria with my two mares, Saphira W and Pretty Romantic S. I started in two different difficulty classes with them.</p><p>Saphira was in the higher class with a lot of well-known riders and won all 3 disciplines (Dressage, Dressage Trail, and Speed Trail) and won first place overall.</p><p>Pretty Romantic did the same a class lower and won first place. What we didn't know was that during the whole competition, the judges secretly watched us preparing the horses and warming them up.</p><p>At the prize-giving ceremony, they revealed that all the riders from the whole competition (around 80 riders) were judged on how they were treating the horses and also who rode the speed trail with harmony and not just fast and brutal.</p><p>They announced that I won with my overall feel for my mares the Trust and Harmony Cup, which was the biggest win for me throughout the whole year. I feel honored and very happy that people see the difference when you apply the Parelli philosophy in sports. This award speaks for itself - no doubt about how the Parelli System creates happy athletes.</p>",
+            "image_list": "1,2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jolene's Love & Leadership",
+      "blocks": [
+        {
+          "type": "story",
+          "settings": {
+            "story_number": "04",
+            "story_title": "Love, Language, and Leadership",
+            "story_author": "Jolene Green - 3 Star Parelli Professional & Licensed Clinical Social Worker",
+            "story_excerpt": "<p>As a Parelli 3*, a Licensed Clinical Social Worker (LCSW), and an Equine Assisted therapist, I watch the horse-human interaction intently. Did you know science has shown that all hearts have a measurable magnetic field?...</p>",
+            "full_story": "<p>What does that mean, exactly?</p><p>As a Parelli 3*, a Licensed Clinical Social Worker (LCSW), and an Equine Assisted therapist, I watch the horse-human interaction intently.</p><p>Did you know science has shown that all hearts have a measurable magnetic field?</p><p>It's literally a bubble that surrounds our hearts and our horse's.</p><p>Interesting, since we often talk about our bubbles and not allowing a horse into our bubble without permission. We teach that when you enter a horse's bubble, do it with respect and awareness. Pat Parelli often tells how he was taught to walk into a horse's stall how we want someone to walk into our bedrooms. A human's magnetic field is 10-12 feet. The horse's is 45-60 feet. Picture this invisible bubble surrounding us. It's the interaction of their bubble and ours that is fascinating. The effect and quality of that interaction are determined by intention.</p><p>Several replicated studies have shown that being with a horse can lower stress levels and reduce anxiety, depression, and anger. Being with a horse increases feelings of self-esteem, empowerment, and trust. Is it our intention to become partners with our horses? If so, it seems our horse's heart pulls our heart into a synchronous pattern that lowers our blood pressure and heart rate, increasing beta-endorphins (pain suppressors), dopamine, and oxytocin (bonding chemical)—no wonder we become addicted to being with our equine partners.</p><p>Have you ever heard Pat say, \"Do your thinking at night and your feeling in the day?\" Because you have to be in your heart to feel. Have you ever heard him say, \"Put your heart in your hand and reach out and touch your horse with it?\"</p><p>Horses need all three: Love, Language, and Leadership. And so do we, for the full benefit of horse-man-ship.</p>",
+            "image_list": "1,2,3"
+          }
+        }
+      ]
+    },
+   
+  ]
+}
+{% endschema %}
+          
