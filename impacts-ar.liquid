@@ -1,0 +1,353 @@
+{%- liquid
+  assign section_id = section.id
+-%}
+
+<section class="section-your-impact" id="YourImpact-{{ section_id }}">
+  <div class="page-width your-impact__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="your-impact__heading h1">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subheading != blank -%}
+      <div class="your-impact__subheading rte">{{ section.settings.subheading }}</div>
+    {%- endif -%}
+
+    <div class="your-impact__grid your-impact__grid--cols-{{ section.settings.columns }}">
+      {%- for block in section.blocks -%}
+        <div class="your-impact__item" {{ block.shopify_attributes }}>
+          <div class="your-impact__icon" aria-hidden="true">
+            {%- case block.settings.icon -%}
+              {%- when 'horseshoe' -%}
+                <svg viewBox="0 0 24 24" width="{{ section.settings.icon_size }}" height="{{ section.settings.icon_size }}" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                  <path d="M12 2a9 9 0 0 0-9 9v2a5 5 0 0 0 5 5h1v-3H8a2 2 0 0 1-2-2v-2a6 6 0 1 1 12 0v2a2 2 0 0 1-2 2h-1v3h1a5 5 0 0 0 5-5v-2a9 9 0 0 0-9-9zM7 11h2v2H7v-2zm8 0h2v2h-2v-2z"/>
+                </svg>
+              {%- when 'cap' -%}
+                <svg viewBox="0 0 24 24" width="{{ section.settings.icon_size }}" height="{{ section.settings.icon_size }}" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                  <path d="M12 3 1 8l11 5 9-4.091V17h2V8L12 3z"/><path d="M4 12v4.5C4 18.985 7.582 20 12 20s8-.985 8-3.5V12l-8 3.636L4 12z"/>
+                </svg>
+              {%- when 'columns' -%}
+                <svg viewBox="0 0 24 24" width="{{ section.settings.icon_size }}" height="{{ section.settings.icon_size }}" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                  <path d="M3 7h18v2H3V7zm2-4h14v2H5V3zm-2 16h18v2H3v-2zm2-8h3v8H5v-8zm5 0h4v8h-4v-8zm6 0h3v8h-3v-8z"/>
+                </svg>
+              {%- when 'globe' -%}
+                <svg viewBox="0 0 24 24" width="{{ section.settings.icon_size }}" height="{{ section.settings.icon_size }}" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                  <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6H15.9a15.6 15.6 0 0 0-1.6-3.39A8.03 8.03 0 0 1 18.93 8zM12 4.06c.69.92 1.57 2.47 2.09 3.94H9.91C10.43 6.53 11.31 4.98 12 4.06zM8.1 4.61A15.6 15.6 0 0 0 6.1 8H3.07A8.03 8.03 0 0 1 8.1 4.61zM4.06 10H6.5a20.7 20.7 0 0 0 1.02 4H4.76A7.96 7.96 0 0 1 4.06 10zm2.68 6h2.65c.5 1.42 1.26 2.83 2.61 4a8.03 8.03 0 0 1-5.26-4zM11 16H9.02a18.7 18.7 0 0 1-1.1-6H11v6zm2 0v-6h3.08c-.08 2.07-.45 4.11-1.1 6H13zm.65 4a12.9 12.9 0 0 0 2.61-4h2.65a8.03 8.03 0 0 1-5.26 4zM19.24 14h-2.76c.4-1.25.64-2.62.72-4h2.44a7.96 7.96 0 0 1-.4 4z"/>
+                </svg>
+              {%- when 'heart' -%}
+                <svg viewBox="0 0 24 24" width="{{ section.settings.icon_size }}" height="{{ section.settings.icon_size }}" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                  <path d="M12.001 21s-7.2-4.35-9.6-8.25C.77 9.86 2.21 6.4 5.55 5.4 7.5 4.8 9.3 5.5 10.5 6.8 11.7 5.5 13.5 4.8 15.45 5.4c3.34 1 4.78 4.46 3.15 7.35-2.4 3.9-9.6 8.25-9.6 8.25z"/>
+                </svg>
+              {%- else -%}
+                <svg viewBox="0 0 24 24" width="{{ section.settings.icon_size }}" height="{{ section.settings.icon_size }}" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+            {%- endcase -%}
+            {%- if block.settings.custom_icon != blank -%}
+              <img
+                src="{{ block.settings.custom_icon | image_url: width: section.settings.icon_size | default: block.settings.custom_icon }}"
+                alt=""
+                width="{{ section.settings.icon_size }}"
+                height="{{ section.settings.icon_size }}"
+                loading="lazy"
+                class="your-impact__icon-image"
+              >
+            {%- endif -%}
+          </div>
+          {%- if block.settings.title != blank -%}
+            <h3 class="your-impact__title h4">{{ block.settings.title }}</h3>
+          {%- endif -%}
+          {%- if block.settings.text != blank -%}
+            <div class="your-impact__text rte">{{ block.settings.text }}</div>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <!-- CTA Button -->
+    {% if section.settings.show_cta_button and section.settings.cta_text != blank and section.settings.cta_url != blank %}
+      <div class="your-impact__cta">
+        <a href="{{ section.settings.cta_url }}" class="your-impact__btn">
+          {{ section.settings.cta_text | escape }}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  {% style %}
+    #YourImpact-{{ section_id }} {
+      background: {{ section.settings.section_background_color }};
+      color: {{ section.settings.section_text_color }};
+      padding: {{ section.settings.padding_y_mobile }}px {{ section.settings.padding_x_mobile }}px;
+    }
+    #YourImpact-{{ section_id }} .your-impact__inner {
+      max-width: 1240px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #YourImpact-{{ section_id }} .your-impact__heading {
+      text-align: center;
+      margin: 0 0 2rem 0;
+      font-size: {{ section.settings.heading_font_size_mobile }}px;
+      color: {{ section.settings.heading_color }};
+    }
+    #YourImpact-{{ section_id }} .your-impact__subheading {
+      text-align: center;
+      margin: -1rem auto 2rem auto;
+      max-width: 52ch;
+      opacity: .9;
+    }
+    #YourImpact-{{ section_id }} .your-impact__grid {
+      display: grid;
+      gap: 2rem;
+    }
+    #YourImpact-{{ section_id }} .your-impact__grid--cols-1 { grid-template-columns: 1fr; }
+    #YourImpact-{{ section_id }} .your-impact__grid--cols-2 { grid-template-columns: 1fr; }
+    #YourImpact-{{ section_id }} .your-impact__grid--cols-3 { grid-template-columns: 1fr; }
+    #YourImpact-{{ section_id }} .your-impact__grid--cols-4 { grid-template-columns: 1fr; }
+    @media (min-width: 750px) {
+      #YourImpact-{{ section_id }} { padding: {{ section.settings.padding_y_desktop }}px {{ section.settings.padding_x_desktop }}px; }
+      #YourImpact-{{ section_id }} .your-impact__heading { font-size: {{ section.settings.heading_font_size_desktop }}px; }
+      #YourImpact-{{ section_id }} .your-impact__subheading { margin: -0.5rem auto 2.5rem auto; }
+      #YourImpact-{{ section_id }} .your-impact__grid--cols-1 { grid-template-columns: 1fr; }
+      #YourImpact-{{ section_id }} .your-impact__grid--cols-2 { grid-template-columns: repeat(2, 1fr); }
+      #YourImpact-{{ section_id }} .your-impact__grid--cols-3 { grid-template-columns: repeat(3, 1fr); }
+      #YourImpact-{{ section_id }} .your-impact__grid--cols-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    #YourImpact-{{ section_id }} .your-impact__item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem 1.25rem;
+      align-items: start;
+      background: {{ section.settings.item_background_color }};
+      border: 1px solid {{ section.settings.item_border_color }};
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 0 rgba(0,0,0,.06);
+      transition: transform .25s ease, box-shadow .25s ease, color .25s ease, background-color .25s ease;
+    }
+    #YourImpact-{{ section_id }} .your-impact__icon {
+      color: {{ section.settings.icon_color | default: 'rgb(var(--color-foreground))' }};
+      line-height: 0;
+      grid-row: span 2;
+      margin-top: -5px;
+    }
+    #YourImpact-{{ section_id }} .your-impact__icon svg { width: {{ section.settings.icon_size }}px; height: {{ section.settings.icon_size }}px; }
+    #YourImpact-{{ section_id }} .your-impact__title { margin: 0; }
+    #YourImpact-{{ section_id }} .your-impact__title { font-size: {{ section.settings.block_title_font_size_mobile }}px; color: {{ section.settings.block_title_color }}; }
+    #YourImpact-{{ section_id }} .your-impact__text { margin: 0; opacity: .9; font-size: {{ section.settings.block_text_font_size_mobile }}px; color: {{ section.settings.block_text_color }}; }
+    @media (min-width: 750px) {
+      #YourImpact-{{ section_id }} .your-impact__title { font-size: {{ section.settings.block_title_font_size_desktop }}px; }
+      #YourImpact-{{ section_id }} .your-impact__text { font-size: {{ section.settings.block_text_font_size_desktop }}px; }
+    }
+
+    /* CTA Button Styles */
+    #YourImpact-{{ section_id }} .your-impact__cta {
+      text-align: center;
+      margin-top: 3rem;
+    }
+    
+    #YourImpact-{{ section_id }} .your-impact__btn {
+      display: inline-block;
+      background: {{ section.settings.button_bg_color | default: '#fcc554' }};
+      color: {{ section.settings.button_text_color | default: '#000000' }};
+      text-decoration: none;
+      padding: 15px 30px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.2s ease;
+      border: 2px solid {{ section.settings.button_bg_color | default: '#fcc554' }};
+    }
+    
+    #YourImpact-{{ section_id }} .your-impact__btn:hover {
+      background: {{ section.settings.button_hover_bg | default: '#000000' }};
+      color: {{ section.settings.button_hover_text | default: '#ffffff' }};
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border-color: {{ section.settings.button_hover_bg | default: '#000000' }};
+    }
+    
+    @media (max-width: 480px) {
+      #YourImpact-{{ section_id }} .your-impact__btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+
+    /* Hover animations */
+    {% if section.settings.hover_animation != 'none' %}
+      #YourImpact-{{ section_id }} .your-impact__item:hover {
+        {% if section.settings.hover_animation == 'lift' %}
+          transform: translateY(-6px);
+          box-shadow: 0 12px 24px rgba(0,0,0,.08);
+        {% elsif section.settings.hover_animation == 'scale' %}
+          transform: scale(1.03);
+          box-shadow: 0 12px 24px rgba(0,0,0,.08);
+        {% endif %}
+        background: {{ section.settings.item_background_color_hover }};
+      }
+      #YourImpact-{{ section_id }} .your-impact__item:hover .your-impact__icon,
+      #YourImpact-{{ section_id }} .your-impact__item:hover .your-impact__title {
+        color: {{ section.settings.hover_color }};
+      }
+    {% endif %}
+
+    /* Scroll-in animation */
+    {% if section.settings.scroll_animation %}
+      #YourImpact-{{ section_id }} .your-impact__item { opacity: 0; transform: translateY(14px); }
+      #YourImpact-{{ section_id }} .your-impact__item.is-visible { opacity: 1; transform: none; transition: transform .45s ease, opacity .45s ease; }
+    {% endif %}
+  {% endstyle %}
+
+  {% if section.settings.scroll_animation %}
+    <script>
+      (() => {
+        try {
+          const root = document.getElementById('YourImpact-{{ section_id }}');
+          if (!root) return;
+          const items = root.querySelectorAll('.your-impact__item');
+          if (!('IntersectionObserver' in window)) {
+            items.forEach(el => el.classList.add('is-visible'));
+            return;
+          }
+          const obs = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                obs.unobserve(e.target);
+              }
+            });
+          }, { threshold: 0.18 });
+          items.forEach((el) => obs.observe(el));
+        } catch(e) {}
+      })();
+    </script>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Your Impact",
+  "class": "section-your-impact-wrapper",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your Impact"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p>When you support The H.O.R.S.E. Foundation, you're investing in:</p>"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Desktop columns",
+      "default": "4",
+      "options": [
+        {"value": "1", "label": "1"},
+        {"value": "2", "label": "2"},
+        {"value": "3", "label": "3"},
+        {"value": "4", "label": "4"}
+      ]
+    },
+    { "type": "range", "id": "heading_font_size_mobile", "min": 14, "max": 48, "step": 1, "unit": "px", "label": "Heading font size (mobile)", "default": 26 },
+    { "type": "range", "id": "heading_font_size_desktop", "min": 18, "max": 72, "step": 1, "unit": "px", "label": "Heading font size (desktop)", "default": 36 },
+    { "type": "color", "id": "heading_color", "label": "Heading color", "default": "#111111" },
+    { "type": "range", "id": "block_title_font_size_mobile", "min": 12, "max": 28, "step": 1, "unit": "px", "label": "Block heading font size (mobile)", "default": 18 },
+    { "type": "range", "id": "block_title_font_size_desktop", "min": 14, "max": 40, "step": 1, "unit": "px", "label": "Block heading font size (desktop)", "default": 22 },
+    { "type": "color", "id": "block_title_color", "label": "Block heading color", "default": "#111111" },
+    { "type": "range", "id": "block_text_font_size_mobile", "min": 10, "max": 22, "step": 1, "unit": "px", "label": "Block text font size (mobile)", "default": 14 },
+    { "type": "range", "id": "block_text_font_size_desktop", "min": 12, "max": 28, "step": 1, "unit": "px", "label": "Block text font size (desktop)", "default": 16 },
+    { "type": "header", "content": "Call to Action" },
+    { "type": "text", "id": "cta_text", "label": "Button text", "default": "Start Making an Impact" },
+    { "type": "url", "id": "cta_url", "label": "Button link" },
+    { "type": "checkbox", "id": "show_cta_button", "label": "Show CTA button", "default": true },
+    { "type": "color", "id": "button_bg_color", "label": "Button background color", "default": "#fcc554" },
+    { "type": "color", "id": "button_text_color", "label": "Button text color", "default": "#000000" },
+    { "type": "color", "id": "button_hover_bg", "label": "Button hover background", "default": "#000000" },
+    { "type": "color", "id": "button_hover_text", "label": "Button hover text color", "default": "#ffffff" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_x_mobile", "min": 0, "max": 48, "step": 2, "unit": "px", "label": "Horizontal padding (mobile)", "default": 16 },
+    { "type": "range", "id": "padding_y_mobile", "min": 0, "max": 72, "step": 2, "unit": "px", "label": "Vertical padding (mobile)", "default": 32 },
+    { "type": "range", "id": "padding_x_desktop", "min": 0, "max": 120, "step": 4, "unit": "px", "label": "Horizontal padding (desktop)", "default": 24 },
+    { "type": "range", "id": "padding_y_desktop", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "Vertical padding (desktop)", "default": 64 },
+    { "type": "color", "id": "block_text_color", "label": "Block text color", "default": "#333333" },
+    { "type": "color", "id": "icon_color", "label": "Icon color", "default": "#111111" },
+    {
+      "type": "select",
+      "id": "hover_animation",
+      "label": "Hover animation",
+      "default": "lift",
+      "options": [
+        {"value": "none", "label": "None"},
+        {"value": "lift", "label": "Lift"},
+        {"value": "scale", "label": "Scale"}
+      ]
+    },
+    { "type": "color", "id": "hover_color", "label": "Hover color (icon & title)", "default": "#8a2d2d" },
+    { "type": "checkbox", "id": "scroll_animation", "label": "Enable scroll-in animation", "default": true },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 20,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 32
+    },
+    { "type": "color", "id": "section_background_color", "label": "Section background color", "default": "#ffffff" },
+    { "type": "color", "id": "section_text_color", "label": "Section base text color", "default": "#111111" },
+    { "type": "color", "id": "item_background_color", "label": "Block background color", "default": "#ffffff" },
+    { "type": "color", "id": "item_background_color_hover", "label": "Block background color (hover)", "default": "#ffffff" },
+    { "type": "color", "id": "item_border_color", "label": "Block border color", "default": "#e6e6e6" }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Impact point",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "horseshoe",
+          "options": [
+            {"value": "horseshoe", "label": "Horseshoe"},
+            {"value": "cap", "label": "Graduation cap"},
+            {"value": "columns", "label": "Columns / Building"},
+            {"value": "globe", "label": "Globe"},
+            {"value": "heart", "label": "Heart"}
+          ]
+        },
+        { "type": "image_picker", "id": "custom_icon", "label": "Custom icon (overrides selected icon)" },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Title"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Describe the impact here.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Your Impact",
+      "blocks": [
+        {"type": "point", "settings": {"icon": "horseshoe", "title": "Future Horsemen & Women", "text": "<p>Scholarships for deserving students who will become tomorrow's ethical leaders.</p>"}},
+        {"type": "point", "settings": {"icon": "cap", "title": "World-Class Education", "text": "<p>A perpetual campus that serves as the premier center for Natural Horsemanship excellence.</p>"}},
+        {"type": "point", "settings": {"icon": "globe", "title": "Global Standards", "text": "<p>Professional certification programs governed by the South Carolina Commission on Higher Education that elevate horsemanship worldwide.</p>"}},
+        {"type": "point", "settings": {"icon": "heart", "title": "Lasting Legacy", "text": "<p>Ensuring Pat Parelli's revolutionary methods live on in perpetuity by continuing the efforts to make the world a better place for horses and the humans that love them, no matter where they live or what they can afford.</p>"}}
+      ]
+    }
+  ]
+}
+{% endschema %}
