@@ -18,6 +18,10 @@
 # single-hero-banner.liquid (A single Hero Banner with mobile image and a review slider )
 <img width="950" height="427" alt="image" src="https://github.com/user-attachments/assets/2a9c75b7-b657-4e28-bce1-78bdf78ad9d6" />
 
+# her-banner.liquid (An Hero Banner with Background Image or Background Bobs with a Moving Wave)
+<img width="1796" height="687" alt="image" src="https://github.com/user-attachments/assets/b0bbce6b-9e13-46a4-89d7-24cb0620fb49" />
+
+
 
 
 
